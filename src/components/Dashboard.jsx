@@ -10,9 +10,7 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer,
-  LineChart,
-  Line
+  ResponsiveContainer
 } from 'recharts';
 import './Dashboard.css';
 
@@ -50,16 +48,16 @@ const Dashboard = ({ produtos }) => {
       .slice(0, 5);
   }, [produtos]);
 
-  const tendenciaEstoque = useMemo(() => {
-    const categorias = [...new Set(produtos.map(p => p.categoria))];
-    return categorias.slice(0, 6).map(cat => ({
+  const analisePorCategoria = useMemo(() => {
+    const categoriasUnicas = [...new Set(produtos.map(p => p.categoria))];
+    return categoriasUnicas.slice(0, 6).map(cat => ({
       categoria: cat,
       quantidade: produtos.filter(p => p.categoria === cat).reduce((sum, p) => sum + p.quantidade, 0),
       valor: produtos.filter(p => p.categoria === cat).reduce((sum, p) => sum + (p.preco * p.quantidade), 0)
     }));
   }, [produtos]);
 
-  const CORES = ['#c69fd5', '#d4b0e0', '#e2c4eb', '#f0d8f5', '#f9ecfc', '#e8d5f0'];
+  const CORES = ['#c69fd5', '#d4b0e0', '#e2c4eb', '#f0d8f5', '#f9ecfc'];
 
   return (
     <div className="dashboard">
@@ -112,7 +110,7 @@ const Dashboard = ({ produtos }) => {
           <div className="kpi-content">
             <span className="kpi-label">Estoque Baixo</span>
             <span className="kpi-value">{kpis.estoqueBaixo}</span>
-            <span className="kpi-trend">-3 produtos</span>
+            <span className="kpi-trend trend-down">-3 produtos</span>
           </div>
         </div>
         
@@ -142,7 +140,7 @@ const Dashboard = ({ produtos }) => {
             <h3>Distribuição por Categoria</h3>
             <p>Quantidade total em estoque</p>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie
                 data={dadosPorCategoria}
@@ -153,15 +151,13 @@ const Dashboard = ({ produtos }) => {
                 innerRadius={60}
                 outerRadius={100}
                 paddingAngle={2}
+                label={({ categoria, percent }) => `${categoria} (${(percent * 100).toFixed(0)}%)`}
               >
                 {dadosPorCategoria.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={CORES[index % CORES.length]} stroke="none"/>
                 ))}
               </Pie>
-              <Tooltip 
-                formatter={(value) => [`${value} unidades`, 'Quantidade']}
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-              />
+              <Tooltip />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -172,19 +168,21 @@ const Dashboard = ({ produtos }) => {
             <h3>Produtos de Maior Valor</h3>
             <p>Top 5 produtos em valor de estoque</p>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <BarChart data={produtosMaiorValor} layout="vertical" margin={{ left: 40 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0"/>
-              <XAxis type="number" tickFormatter={(value) => 
-                new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' }).format(value)
-              }/>
+              <XAxis 
+                type="number" 
+                tickFormatter={(value) => 
+                  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' }).format(value)
+                }
+              />
               <YAxis type="category" dataKey="nome" width={100} tick={{ fontSize: 12 }}/>
               <Tooltip 
                 formatter={(value) => new Intl.NumberFormat('pt-BR', {
                   style: 'currency',
                   currency: 'BRL'
                 }).format(value)}
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               />
               <Bar dataKey="valorTotal" fill="#c69fd5" radius={[0, 8, 8, 0]} barSize={32}/>
             </BarChart>
@@ -197,15 +195,24 @@ const Dashboard = ({ produtos }) => {
             <p>Comparativo de quantidade e valor</p>
           </div>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={tendenciaEstoque} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <BarChart data={analisePorCategoria} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0"/>
               <XAxis dataKey="categoria"/>
               <YAxis yAxisId="left" tickFormatter={(value) => `${value}`}/>
-              <YAxis yAxisId="right" orientation="right" tickFormatter={(value) => 
-                new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' }).format(value)
-              }/>
+              <YAxis 
+                yAxisId="right" 
+                orientation="right" 
+                tickFormatter={(value) => 
+                  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' }).format(value)
+                }
+              />
               <Tooltip 
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                formatter={(value, name) => {
+                  if (name === 'valor') {
+                    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+                  }
+                  return `${value} unidades`;
+                }}
               />
               <Legend />
               <Bar yAxisId="left" dataKey="quantidade" name="Quantidade" fill="#c69fd5" radius={[8, 8, 0, 0]} barSize={40}/>
