@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import './ProdutoForm.css';
 
 const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -53,17 +54,14 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
     const result = await onSubmit(formData);
     setIsSubmitting(false);
     
-    if (result && result.success) {
-      // Limpar formulário se for novo produto
-      if (!produtoInicial) {
-        setFormData({
-          nome: '',
-          categoria: '',
-          quantidade: 0,
-          preco: 0,
-          quantidade_minima: 0
-        });
-      }
+    if (result && result.success && !produtoInicial) {
+      setFormData({
+        nome: '',
+        categoria: '',
+        quantidade: 0,
+        preco: 0,
+        quantidade_minima: 0
+      });
       setErrors({});
     }
   };
@@ -76,7 +74,6 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
         ? parseFloat(value) || 0 
         : value
     }));
-    // Limpar erro do campo
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: null }));
     }
@@ -85,24 +82,26 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
   return (
     <form onSubmit={handleSubmit} className="produto-form">
       <div className="form-group">
-        <label>Nome do Produto *</label>
+        <label>Nome do Produto</label>
         <input
           type="text"
           name="nome"
           value={formData.nome}
           onChange={handleChange}
+          placeholder="Digite o nome do produto"
           className={errors.nome ? 'error' : ''}
         />
         {errors.nome && <span className="error-text">{errors.nome}</span>}
       </div>
       
       <div className="form-group">
-        <label>Categoria *</label>
+        <label>Categoria</label>
         <input
           type="text"
           name="categoria"
           value={formData.categoria}
           onChange={handleChange}
+          placeholder="Ex: Eletrônicos, Roupas, Alimentos..."
           className={errors.categoria ? 'error' : ''}
         />
         {errors.categoria && <span className="error-text">{errors.categoria}</span>}
@@ -110,7 +109,7 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
       
       <div className="form-row">
         <div className="form-group">
-          <label>Quantidade em Estoque</label>
+          <label>Quantidade</label>
           <input
             type="number"
             name="quantidade"
@@ -118,13 +117,11 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
             onChange={handleChange}
             min="0"
             step="1"
-            className={errors.quantidade ? 'error' : ''}
           />
-          {errors.quantidade && <span className="error-text">{errors.quantidade}</span>}
         </div>
         
         <div className="form-group">
-          <label>Preço Unitário (R$)</label>
+          <label>Preço Unitário</label>
           <input
             type="number"
             name="preco"
@@ -132,13 +129,11 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
             onChange={handleChange}
             min="0"
             step="0.01"
-            className={errors.preco ? 'error' : ''}
           />
-          {errors.preco && <span className="error-text">{errors.preco}</span>}
         </div>
         
         <div className="form-group">
-          <label>Quantidade Mínima</label>
+          <label>Qtd. Mínima</label>
           <input
             type="number"
             name="quantidade_minima"
@@ -146,18 +141,16 @@ const ProdutoForm = ({ onSubmit, produtoInicial, onCancel }) => {
             onChange={handleChange}
             min="0"
             step="1"
-            className={errors.quantidade_minima ? 'error' : ''}
           />
-          {errors.quantidade_minima && <span className="error-text">{errors.quantidade_minima}</span>}
         </div>
       </div>
       
       <div className="form-actions">
-        <button type="submit" disabled={isSubmitting} className="btn-primary">
-          {isSubmitting ? 'Salvando...' : (produtoInicial ? 'Atualizar' : 'Cadastrar')}
+        <button type="submit" disabled={isSubmitting} className="btn-submit">
+          {isSubmitting ? 'Salvando...' : (produtoInicial ? 'Atualizar Produto' : 'Cadastrar Produto')}
         </button>
         {produtoInicial && (
-          <button type="button" onClick={onCancel} className="btn-secondary">
+          <button type="button" onClick={onCancel} className="btn-cancel">
             Cancelar
           </button>
         )}

@@ -13,8 +13,8 @@ function App() {
   const [filtroCategoria, setFiltroCategoria] = useState('');
   const [categorias, setCategorias] = useState([]);
   const [produtoEditando, setProdutoEditando] = useState(null);
+  const [activeTab, setActiveTab] = useState('dashboard');
 
-  // Carregar produtos do Supabase
   const carregarProdutos = async () => {
     setLoading(true);
     setError(null);
@@ -36,7 +36,6 @@ function App() {
       
       setProdutos(data || []);
       
-      // Extrair categorias únicas para o filtro
       const cats = [...new Set(data.map(p => p.categoria))];
       setCategorias(cats);
       
@@ -52,7 +51,6 @@ function App() {
     carregarProdutos();
   }, [filtroNome, filtroCategoria]);
 
-  // Adicionar produto
   const adicionarProduto = async (produto) => {
     setLoading(true);
     try {
@@ -73,7 +71,6 @@ function App() {
     }
   };
 
-  // Atualizar produto
   const atualizarProduto = async (id, produto) => {
     setLoading(true);
     try {
@@ -96,7 +93,6 @@ function App() {
     }
   };
 
-  // Excluir produto
   const excluirProduto = async (id) => {
     if (!window.confirm('Tem certeza que deseja excluir este produto?')) return;
     
@@ -123,76 +119,183 @@ function App() {
   };
 
   return (
-    <div className="App">
-      <header className="app-header">
-        <h1>📦 Controle de Estoque</h1>
-      </header>
+    <div className="app">
+      <aside className="sidebar">
+        <div className="sidebar-header">
+          <div className="logo">
+            <div className="logo-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9" y2="15"/>
+                <line x1="15" y1="21" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <span className="logo-text">Silviana</span>
+          </div>
+        </div>
+        
+        <nav className="sidebar-nav">
+          <button 
+            className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setActiveTab('dashboard')}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9" y2="15"/>
+              <line x1="15" y1="21" x2="15" y2="15"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+          
+          <button 
+            className={`nav-item ${activeTab === 'produtos' ? 'active' : ''}`}
+            onClick={() => setActiveTab('produtos')}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M20 7h-4.5M15 4v3M4 7h7.5M9 4v3"/>
+              <rect x="3" y="10" width="18" height="11" rx="1"/>
+              <line x1="8" y1="14" x2="16" y2="14"/>
+            </svg>
+            <span>Produtos</span>
+          </button>
+          
+          <button className="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+            <span>Relatórios</span>
+          </button>
+        </nav>
+        
+        <div className="sidebar-footer">
+          <div className="signature">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Fignature</span>
+          </div>
+        </div>
+      </aside>
       
-      <main className="app-main">
+      <main className="main">
+        <header className="top-bar">
+          <div className="page-header">
+            <h1>Inventory Management</h1>
+            <p>Gerencie seu estoque de forma inteligente</p>
+          </div>
+          <div className="user-actions">
+            <button className="notification-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+              </svg>
+            </button>
+            <div className="avatar">SG</div>
+          </div>
+        </header>
+        
         {error && (
           <div className="error-message">
-            ⚠️ {error}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            {error}
             <button onClick={() => setError(null)}>Fechar</button>
           </div>
         )}
         
-        <Dashboard produtos={produtos} />
+        {activeTab === 'dashboard' && <Dashboard produtos={produtos} />}
         
-        <div className="content-container">
-          <div className="form-container">
-            <h2>{produtoEditando ? '✏️ Editar Produto' : '➕ Novo Produto'}</h2>
-            <ProdutoForm 
-              onSubmit={produtoEditando ? 
-                (produto) => atualizarProduto(produtoEditando.id, produto) : 
-                adicionarProduto
-              }
-              produtoInicial={produtoEditando}
-              onCancel={() => setProdutoEditando(null)}
-            />
-          </div>
-          
-          <div className="list-container">
-            <div className="filtros">
-              <input
-                type="text"
-                placeholder="🔍 Buscar por nome..."
-                value={filtroNome}
-                onChange={(e) => setFiltroNome(e.target.value)}
-                className="busca-input"
-              />
-              <select
-                value={filtroCategoria}
-                onChange={(e) => setFiltroCategoria(e.target.value)}
-                className="categoria-select"
-              >
-                <option value="">Todas categorias</option>
-                {categorias.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-              <button onClick={limparFiltros} className="btn-secondary">
-                Limpar filtros
-              </button>
+        {activeTab === 'produtos' && (
+          <div className="produtos-container">
+            <div className="form-section">
+              <div className="section-card">
+                <div className="section-header">
+                  <h2>Novo Produto</h2>
+                </div>
+                <ProdutoForm 
+                  onSubmit={produtoEditando ? 
+                    (produto) => atualizarProduto(produtoEditando.id, produto) : 
+                    adicionarProduto
+                  }
+                  produtoInicial={produtoEditando}
+                  onCancel={() => setProdutoEditando(null)}
+                />
+              </div>
             </div>
             
-            {loading && <div className="loading">Carregando produtos...</div>}
-            
-            {!loading && produtos.length === 0 && (
-              <div className="empty-state">
-                📭 Nenhum produto cadastrado
-                <p>Clique em "Novo Produto" para começar</p>
+            <div className="table-section">
+              <div className="section-card">
+                <div className="section-header">
+                  <h2>Catálogo de Produtos</h2>
+                  <div className="filters">
+                    <div className="search-input">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
+                      <input
+                        type="text"
+                        placeholder="Buscar por nome..."
+                        value={filtroNome}
+                        onChange={(e) => setFiltroNome(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      value={filtroCategoria}
+                      onChange={(e) => setFiltroCategoria(e.target.value)}
+                      className="category-filter"
+                    >
+                      <option value="">Todas categorias</option>
+                      {categorias.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                    <button onClick={limparFiltros} className="clear-btn">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                
+                {loading && (
+                  <div className="loading-state">
+                    <div className="spinner"></div>
+                    <span>Carregando produtos...</span>
+                  </div>
+                )}
+                
+                {!loading && produtos.length === 0 && (
+                  <div className="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/>
+                      <line x1="9" y1="9" x2="15" y2="15"/>
+                      <line x1="15" y1="9" x2="9" y2="15"/>
+                    </svg>
+                    <h3>Nenhum produto encontrado</h3>
+                    <p>Adicione seu primeiro produto para começar</p>
+                  </div>
+                )}
+                
+                {!loading && produtos.length > 0 && (
+                  <TabelaProdutos 
+                    produtos={produtos}
+                    onEditar={setProdutoEditando}
+                    onExcluir={excluirProduto}
+                  />
+                )}
               </div>
-            )}
-            
-            {!loading && produtos.length > 0 && (
-              <TabelaProdutos 
-                produtos={produtos}
-                onEditar={setProdutoEditando}
-                onExcluir={excluirProduto}
-              />
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );
